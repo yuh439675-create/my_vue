@@ -78,8 +78,12 @@ function login() {
   }
 
 function wj1(){
-    router.push('./Update_password')
+  router.push('./Update_password')
   }
+
+function zc1(){
+  router.push('./Register_username')
+}
 
 
 </script>

@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BugTrack - 高效Bug管理平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+  
+  <!-- 配置Tailwind自定义主题 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#165DFF',
+            secondary: '#FF7D00',
+            success: '#00B42A',
+            warning: '#FF7D00',
+            danger: '#F53F3F',
+            dark: '#1D2129',
+            'gray-light': '#F2F3F5',
+            'gray-medium': '#C9CDD4',
+          },
+          fontFamily: {
+            inter: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            card: '0 4px 12px rgba(0, 0, 0, 0.05)',
+            hover: '0 8px 24px rgba(0, 0, 0, 0.12)',
+          }
+        },
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .scrollbar-hide {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+      }
+      .text-shadow {
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      }
+      .transition-bg {
+        transition: background-color 0.2s ease-in-out;
+      }
+      .transition-all-300 {
+        transition: all 0.3s ease;
+      }
+    }
+  </style>
+</head>
+
+<body class="font-inter bg-gray-50 text-dark antialiased">
+  <div class="flex h-screen overflow-hidden">
+    <!-- 侧边导航栏 -->
+    <aside class="w-64 bg-white shadow-md flex-shrink-0 hidden md:block transition-all duration-300 ease-in-out z-20">
+      <div class="p-5 border-b border-gray-100">
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+            <i class="fa fa-bug text-white text-lg"></i>
+          </div>
+          <h1 class="text-xl font-bold text-primary">BugTrack</h1>
+        </div>
+      </div>
+      
+      <nav class="p-4">
+        <p class="text-xs uppercase text-gray-500 font-semibold mb-3 pl-2">主菜单</p>
+        <ul class="space-y-1">
+          <li>
+            <a href="#" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg bg-primary/10 text-primary font-medium">
+              <i class="fa fa-tachometer w-5 text-center"></i>
+              <span>仪表盘</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 transition-bg">
+              <i class="fa fa-list w-5 text-center"></i>
+              <span>Bug列表</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 transition-bg">
+              <i class="fa fa-plus-circle w-5 text-center"></i>
+              <span>提交Bug</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 transition-bg">
+              <i class="fa fa-calendar w-5 text-center"></i>
+              <span>里程碑</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 transition-bg">
+              <i class="fa fa-bar-chart w-5 text-center"></i>
+              <span>统计分析</span>
+            </a>
+          </li>
+        </ul>
+        
+        <p class="text-xs uppercase text-gray-500 font-semibold mt-8 mb-3 pl-2">项目</p>
+        <ul class="space-y-1">
+          <li>
+            <a href="#" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 transition-bg">
+              <span class="w-2 h-2 rounded-full bg-primary"></span>
+              <span>电商平台</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 transition-bg">
+              <span class="w-2 h-2 rounded-full bg-secondary"></span>
+              <span>管理系统</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center space-x-3 px-3 py-2.5 rounded-lg text-gray-700 hover:bg-gray-100 transition-bg">
+              <span class="w-2 h-2 rounded-full bg-success"></span>
+              <span>移动应用</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      
+      <div class="absolute bottom-0 w-full p-4 border-t border-gray-100">
+        <div class="flex items-center space-x-3">
+          <img src="https://picsum.photos/id/1005/40/40" alt="用户头像" class="w-10 h-10 rounded-full object-cover">
+          <div>
+            <p class="font-medium text-sm">张开发</p>
+            <p class="text-xs text-gray-500">管理员</p>
+          </div>
+          <button class="ml-auto text-gray-400 hover:text-gray-600">
+            <i class="fa fa-sign-out"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 主内容区域 -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+      <!-- 顶部导航 -->
+      <header class="bg-white shadow-sm z-10">
+        <div class="flex items-center justify-between p-4">
+          <div class="flex items-center">
+            <button class="md:hidden mr-4 text-gray-500 hover:text-gray-700">
+              <i class="fa fa-bars text-xl"></i>
+            </button>
+            <div class="relative">
+              <input 
+                type="text" 
+                placeholder="搜索Bug、项目或用户..." 
+                class="pl-10 pr-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary w-64 transition-all"
+              >
+              <i class="fa fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            </div>
+          </div>
+          
+          <div class="flex items-center space-x-5">
+            <button class="relative text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-bell text-xl"></i>
+              <span class="absolute -top-1 -right-1 w-4 h-4 bg-danger rounded-full text-white text-xs flex items-center justify-center">3</span>
+            </button>
+            <button class="relative text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-envelope text-xl"></i>
+              <span class="absolute -top-1 -right-1 w-4 h-4 bg-primary rounded-full text-white text-xs flex items-center justify-center">5</span>
+            </button>
+            <div class="hidden md:flex items-center space-x-2">
+              <img src="https://picsum.photos/id/1005/32/32" alt="用户头像" class="w-8 h-8 rounded-full object-cover">
+              <span class="text-sm font-medium">张开发</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 页面内容 -->
+      <main class="flex-1 overflow-y-auto p-6 bg-gray-50 scrollbar-hide">
+        <div class="max-w-7xl mx-auto">
+          <!-- 页面标题 -->
+          <div class="mb-8">
+            <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-bold text-gray-800">Bug提交</h2>
+            <p class="text-gray-500 mt-1">报告问题并跟踪解决进度</p>
+          </div>
+          
+          <!-- 统计卡片 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-card p-6 hover:shadow-hover transition-all-300">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-gray-500 text-sm">总Bug数</p>
+                  <h3 class="text-3xl font-bold mt-1">142</h3>
+                  <p class="text-success text-sm mt-2 flex items-center">
+                    <i class="fa fa-arrow-up mr-1"></i> 12% 较上周
+                  </p>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                  <i class="fa fa-bug text-xl"></i>
+                </div>
+              </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-card p-6 hover:shadow-hover transition-all-300">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-gray-500 text-sm">待解决</p>
+                  <h3 class="text-3xl font-bold mt-1">48</h3>
+                  <p class="text-danger text-sm mt-2 flex items-center">
+                    <i class="fa fa-arrow-up mr-1"></i> 8% 较上周
+                  </p>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-danger/10 flex items-center justify-center text-danger">
+                  <i class="fa fa-exclamation-triangle text-xl"></i>
+                </div>
+              </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-card p-6 hover:shadow-hover transition-all-300">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-gray-500 text-sm">处理中</p>
+                  <h3 class="text-3xl font-bold mt-1">36</h3>
+                  <p class="text-warning text-sm mt-2 flex items-center">
+                    <i class="fa fa-minus mr-1"></i> 0% 较上周
+                  </p>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-warning/10 flex items-center justify-center text-warning">
+                  <i class="fa fa-spinner text-xl"></i>
+                </div>
+              </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-card p-6 hover:shadow-hover transition-all-300">
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-gray-500 text-sm">已解决</p>
+                  <h3 class="text-3xl font-bold mt-1">58</h3>
+                  <p class="text-success text-sm mt-2 flex items-center">
+                    <i class="fa fa-arrow-up mr-1"></i> 15% 较上周
+                  </p>
+                </div>
+                <div class="w-12 h-12 rounded-full bg-success/10 flex items-center justify-center text-success">
+                  <i class="fa fa-check-circle text-xl"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 主要内容区：表单和图表 -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Bug提交表单 -->
+            <div class="lg:col-span-2 bg-white rounded-xl shadow-card p-6 md:p-8">
+              <h3 class="text-xl font-bold mb-6">提交新Bug</h3>
+              
+              <form>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Bug标题 <span class="text-danger">*</span></label>
+                    <input 
+                      type="text" 
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all"
+                      placeholder="简洁描述问题"
+                      required
+                    >
+                  </div>
+                  
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">所属项目 <span class="text-danger">*</span></label>
+                    <select class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all appearance-none bg-white">
+                      <option value="">选择项目</option>
+                      <option value="1">电商平台</option>
+                      <option value="2">管理系统</option>
+                      <option value="3">移动应用</option>
+                      <option value="4">其他项目</option>
+                    </select>
+                  </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">严重程度 <span class="text-danger">*</span></label>
+                    <div class="flex space-x-3">
+                      <label class="inline-flex items-center">
+                        <input type="radio" name="severity" class="text-primary focus:ring-primary" value="critical">
+                        <span class="ml-2 text-sm text-danger">致命</span>
+                      </label>
+                      <label class="inline-flex items-center">
+                        <input type="radio" name="severity" class="text-primary focus:ring-primary" value="high" checked>
+                        <span class="ml-2 text-sm text-warning">高</span>
+                      </label>
+                      <label class="inline-flex items-center">
+                        <input type="radio" name="severity" class="text-primary focus:ring-primary" value="medium">
+                        <span class="ml-2 text-sm text-blue-500">中</span>
+                      </label>
+                      <label class="inline-flex items-center">
+                        <input type="radio" name="severity" class="text-primary focus:ring-primary" value="low">
+                        <span class="ml-2 text-sm text-success">低</span>
+                      </label>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">优先级 <span class="text-danger">*</span></label>
+                    <select class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all appearance-none bg-white">
+                      <option value="high">高 - 立即处理</option>
+                      <option value="medium" selected>中 - 计划处理</option>
+                      <option value="low">低 - 后续处理</option>
+                    </select>
+                  </div>
+                </div>
+                
+                <div class="mb-6">
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Bug描述 <span class="text-danger">*</span></label>
+                  <textarea 
+                    rows="4" 
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all resize-none"
+                    placeholder="详细描述问题出现的步骤、现象和预期结果"
+                    required
+                  ></textarea>
+                </div>
+                
+                <div class="mb-6">
+                  <label class="block text-sm font-medium text-gray-700 mb-1">复现步骤</label>
+                  <textarea 
+                    rows="3" 
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all resize-none"
+                    placeholder="1. 第一步操作&#10;2. 第二步操作&#10;3. 问题出现"
+                  ></textarea>
+                </div>
+                
+                <div class="mb-6">
+                  <label class="block text-sm font-medium text-gray-700 mb-1">截图/附件</label>
+                  <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-primary transition-colors cursor-pointer bg-gray-50">
+                    <input type="file" class="hidden" id="file-upload" multiple accept="image/*,.zip,.rar,.pdf">
+                    <label for="file-upload" class="cursor-pointer">
+                      <div class="text-gray-400 mb-2">
+                        <i class="fa fa-cloud-upload text-3xl"></i>
+                      </div>
+                      <p class="text-sm text-gray-600">点击或拖拽文件到此处上传</p>
+                      <p class="text-xs text-gray-400 mt-1">支持图片、压缩包、PDF格式，最大50MB</p>
+                    </label>
+                  </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3">
+                  <button type="button" class="px-5 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                    保存草稿
+                  </button>
+                  <button type="submit" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shadow-sm hover:shadow flex items-center">
+                    <i class="fa fa-paper-plane mr-2"></i> 提交Bug
+                  </button>
+                </div>
+              </form>
+            </div>
+            
+            <!-- 右侧信息栏 -->
+            <div class="space-y-6">
+              <!-- 最近提交的Bug -->
+              <div class="bg-white rounded-xl shadow-card p-6">
+                <h3 class="text-lg font-bold mb-4">最近提交的Bug</h3>
+                <div class="space-y-4 max-h-64 overflow-y-auto scrollbar-hide pr-2">
+                  <div class="p-3 border border-gray-100 rounded-lg hover:border-primary/30 hover:bg-primary/5 transition-all cursor-pointer">
+                    <div class="flex justify-between items-start">
+                      <h4 class="font-medium text-sm">首页轮播图点击无响应</h4>
+                      <span class="px-2 py-0.5 text-xs bg-danger/10 text-danger rounded-full">致命</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">电商平台 · 2小时前</p>
+                  </div>
+                  
+                  <div class="p-3 border border-gray-100 rounded-lg hover:border-primary/30 hover:bg-primary/5 transition-all cursor-pointer">
+                    <div class="flex justify-between items-start">
+                      <h4 class="font-medium text-sm">用户信息编辑后保存失败</h4>
+                      <span class="px-2 py-0.5 text-xs bg-warning/10 text-warning rounded-full">高</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">管理系统 · 昨天</p>
+                  </div>
+                  
+                  <div class="p-3 border border-gray-100 rounded-lg hover:border-primary/30 hover:bg-primary/5 transition-all cursor-pointer">
+                    <div class="flex justify-between items-start">
+                      <h4 class="font-medium text-sm">移动端适配问题 - 菜单显示不全</h4>
+                      <span class="px-2 py-0.5 text-xs bg-blue-100 text-blue-600 rounded-full">中</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">移动应用 · 2天前</p>
+                  </div>
+                  
+                  <div class="p-3 border border-gray-100 rounded-lg hover:border-primary/30 hover:bg-primary/5 transition-all cursor-pointer">
+                    <div class="flex justify-between items-start">
+                      <h4 class="font-medium text-sm">按钮文字显示错误</h4>
+                      <span class="px-2 py-0.5 text-xs bg-success/10 text-success rounded-full">低</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">电商平台 · 3天前</p>
+                  </div>
+                </div>
+                <a href="#" class="text-primary text-sm mt-4 inline-block hover:underline">查看全部</a>
+              </div>
+              
+              <!-- 图表统计 -->
+              <div class="bg-white rounded-xl shadow-card p-6">
+                <h3 class="text-lg font-bold mb-4">Bug状态分布</h3>
+                <div class="h-64">
+                  <canvas id="bugStatusChart"></canvas>
+                </div>
+              </div>
+              
+              <!-- 分配给我的Bug -->
+              <div class="bg-white rounded-xl shadow-card p-6">
+                <h3 class="text-lg font-bold mb-4">分配给我的Bug</h3>
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm">待解决</span>
+                    <span class="px-2 py-1 bg-danger/10 text-danger text-xs rounded-full">12</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm">处理中</span>
+                    <span class="px-2 py-1 bg-warning/10 text-warning text-xs rounded-full">8</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm">待验证</span>
+                    <span class="px-2 py-1 bg-blue-100 text-blue-600 text-xs rounded-full">5</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 最近活动记录 -->
+          <div class="mt-8 bg-white rounded-xl shadow-card p-6 md:p-8">
+            <div class="flex justify-between items-center mb-6">
+              <h3 class="text-xl font-bold">最近活动</h3>
+              <a href="#" class="text-primary text-sm hover:underline">查看全部</a>
+            </div>
+            
+            <div class="space-y-6">
+              <div class="flex">
+                <div class="mr-4 mt-1">
+                  <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                    <i class="fa fa-plus"></i>
+                  </div>
+                </div>
+                <div>
+                  <p class="text-sm"><span class="font-medium">李测试</span> 提交了新Bug <span class="text-primary font-medium">首页轮播图点击无响应</span></p>
+                  <p class="text-xs text-gray-500 mt-1">2小时前 · 电商平台</p>
+                </div>
+              </div>
+              
+              <div class="flex">
+                <div class="mr-4 mt-1">
+                  <div class="w-8 h-8 rounded-full bg-success/10 flex items-center justify-center text-success">
+                    <i class="fa fa-check"></i>
+                  </div>
+                </div>
+                <div>
+                  <p class="text-sm"><span class="font-medium">王开发</span> 标记Bug <span class="text-primary font-medium">购物车结算错误</span> 为已解决</p>
+                  <p class="text-xs text-gray-500 mt-1">昨天 · 电商平台</p>
+                </div>
+              </div>
+              
+              <div class="flex">
+                <div class="mr-4 mt-1">
+                  <div class="w-8 h-8 rounded-full bg-warning/10 flex items-center justify-center text-warning">
+                    <i class="fa fa-exchange"></i>
+                  </div>
+                </div>
+                <div>
+                  <p class="text-sm"><span class="font-medium">张经理</span> 将Bug <span class="text-primary font-medium">用户信息编辑后保存失败</span> 分配给 <span class="font-medium">赵开发</span></p>
+                  <p class="text-xs text-gray-500 mt-1">2天前 · 管理系统</p>
+                </div>
+              </div>
+              
+              <div class="flex">
+                <div class="mr-4 mt-1">
+                  <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                    <i class="fa fa-comment"></i>
+                  </div>
+                </div>
+                <div>
+                  <p class="text-sm"><span class="font-medium">陈测试</span> 对Bug <span class="text-primary font-medium">移动端适配问题</span> 添加了评论</p>
+                  <p class="text-xs text-gray-500 mt-1">3天前 · 移动应用</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    // 初始化Bug状态图表
+    document.addEventListener('DOMContentLoaded', function() {
+      const ctx = document.getElementById('bugStatusChart').getContext('2d');
+      
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['待解决', '处理中', '待验证', '已解决'],
+          datasets: [{
+            data: [48, 36, 22, 58],
+            backgroundColor: [
+              '#F53F3F', // 红色 - 待解决
+              '#FF7D00', // 橙色 - 处理中
+              '#165DFF', // 蓝色 - 待验证
+              '#00B42A'  // 绿色 - 已解决
+            ],
+            borderWidth: 0,
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '70%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                padding: 20,
+                boxWidth: 12,
+                usePointStyle: true,
+                pointStyle: 'circle'
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const label = context.label || '';
+                  const value = context.raw || 0;
+                  const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                  const percentage = Math.round((value / total) * 100);
+                  return `${label}: ${value} (${percentage}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    });
+    
+    // 模拟表单提交
+    document.querySelector('form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      // 显示提交成功提示
+      const submitBtn = this.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerHTML;
+      
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i> 提交中...';
+      
+      setTimeout(() => {
+        submitBtn.innerHTML = '<i class="fa fa-check mr-2"></i> 提交成功';
+        submitBtn.classList.remove('bg-primary');
+        submitBtn.classList.add('bg-success');
+        
+        // 重置表单和按钮状态
+        setTimeout(() => {
+          this.reset();
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalText;
+          submitBtn.classList.remove('bg-success');
+          submitBtn.classList.add('bg-primary');
+        }, 2000);
+      }, 1500);
+    });
+  </script>
+</body>
+</html>

@@ -36,7 +36,7 @@ onMounted(() => {
 
 //----------------------------------------------------------------------条件搜索
 function tiaojian(data) {
-  axios.get('http://127.0.0.1:8000/ss_data/', {
+  axios.get('http://117.72.87.70:8081/ss_data/', {
     params: {
       product_name: data.product_name,
       // age: data.age,
@@ -55,7 +55,7 @@ function tiaojian(data) {
 }
 //--------------------------------------------------------------获取首页数据
 function fetchData() {
-  axios.get('http://127.0.0.1:8000/get_data/', {
+  axios.get('http://117.72.87.70:8081/get_data/', {
     params: {
       _page: currentPage.value,
       _per_page: pageSize.value
@@ -83,7 +83,7 @@ function fetchData() {
 function handleSizeChange(size) {
   pageSize.value = size
   clear.value = true
-  axios.get('http://127.0.0.1:8000/get_data/', {
+  axios.get('http://117.72.87.70:8081/get_data/', {
     params: {
       _page: currentPage.value,
       _per_page: pageSize.value
@@ -103,7 +103,7 @@ function handleSizeChange(size) {
 function handleCurrentChange(page) {
   clear.value = true
   currentPage.value = page
-  axios.get('http://127.0.0.1:8000/get_data/', {
+  axios.get('http://117.72.87.70:8081/get_data/', {
     params: {
       _page: currentPage.value,
       _per_page: pageSize.value

@@ -47,53 +47,35 @@ let form = ref({
   user_id: user_id
 });
 
-const moduleName = ref([
-  { value: '用户', label: '用户' },
-  { value: '订单', label: '订单' },
-  { value: '商品', label: '商品' },
-  { value: '后台运营', label: '后台运营' },
-]);
-const projects = ref([
-  { value: '电商', label: '电商' },
-  { value: '贷款', label: '贷款' },
-  { value: '直播', label: '直播' },
-  { value: '游戏', label: '游戏' },
-]);
-
-// 页面数据展示
-onMounted(() => {
-  const route = useRoute();
-  updateId.value = route.params.id
-  search()
-});
 
 
-//搜索(回显数据)
-// function search() {
-//   axios.get('http://127.0.0.1:8000/edit_report/huixian/' + updateId.value)
-//     .then(response => {
-//       report_name.value = response.data.report_name
-//       project_name.value = response.data.project_name
-//       plan_name.value = response.data.plan_name
-//       report_desc.value = response.data.report_desc
-//       user_id.value = response.data.user_id
 
-//     })
-//     .catch(error => {
-//       console.error("Error fetching data:", error); // 请求失败时打印错误信息
-//     });
-// }
-//更新表单
-// function updateData() {
-//   axios.put('http://localhost:8000/product/update_order/' + updateId.value, form.value)
-//     .then(res => {
-//       console.log(res)
-//       router.push('/about');
-//     })
-//     .catch(err => {
-//       console.error(err);
-//     })
-// }
+// 搜索(回显数据)
+function search() {
+  axios.get('http://117.72.87.70:8081/edit_report/huixian/' + updateId.value)
+    .then(response => {
+      report_name.value = response.data.report_name
+      project_name.value = response.data.project_name
+      plan_name.value = response.data.plan_name
+      report_desc.value = response.data.report_desc
+      user_id.value = response.data.user_id
+
+    })
+    .catch(error => {
+      console.error("Error fetching data:", error); // 请求失败时打印错误信息
+    });
+}
+// 更新表单
+function updateData() {
+  axios.put('http://117.72.87.70:8081/product/update_order/' + updateId.value, form.value)
+    .then(res => {
+      console.log(res)
+      router.push('/about');
+    })
+    .catch(err => {
+      console.error(err);
+    })
+}
 
 
 </script>

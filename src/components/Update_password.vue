@@ -75,7 +75,6 @@ function tijiao(){
 }
 
 function quxiao(){
-  alert('取消后将自动返回登录页！')
   router.push('/login')
 }
 

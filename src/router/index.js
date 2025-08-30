@@ -46,6 +46,16 @@ const routes = [
     name: 'Update_password',
     component: () => import('../components/Update_password.vue'),
   },
+    {
+    path: '/Register_username',
+    name: 'Register_username',
+    component: () => import('../components/Register_username.vue'),
+  },
+    {
+    path: '/home',
+    name: 'home',
+    component: () => import('../views/HomeView.vue'),
+  },
 ]
 
 const router = createRouter({
