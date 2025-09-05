@@ -4,7 +4,7 @@ import HomeView from '../views/HomeView.vue'
 const routes = [
   {
     path: '/login',
-    name: 'home',
+    name: 'login',
     component: () => import('../components/login.vue'),
   },
   {

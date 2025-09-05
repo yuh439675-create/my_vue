@@ -1,18 +1,21 @@
 <template>
-  <!-- 搜索框 -->
+  <div>
+    <!-- 搜索框 -->
   <SearchBox :options="mList" @search="handleSearch" :clear="clear"></SearchBox>
   <!-- 表格 -->
   <DataTable :tableData="tableData" @deleteD="handleDelete" @piliang="piliang" @tiaojian="tiaojian"></DataTable>
   <!-- 分页 -->
   <pagination :total="total" @handleSizeChange="handleSizeChange" @handleCurrentChange="handleCurrentChange">
   </pagination>
+  </div>
+  
 </template>
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
-import SearchBox from '../components/SearchBox';
-import DataTable from '../components/DataTable';
-import pagination from '../components/pagination';
+import SearchBox from '../components/SearchBox.vue';
+import DataTable from '../components/DataTable.vue';
+import pagination from '../components/pagination.vue';
 import axios from 'axios';
 import { useRouter } from 'vue-router';
 var router = useRouter()
@@ -36,7 +39,7 @@ onMounted(() => {
 
 //----------------------------------------------------------------------条件搜索
 function tiaojian(data) {
-  axios.get('http://117.72.87.70:8081/ss_data/', {
+  axios.get('', {
     params: {
       product_name: data.product_name,
       // age: data.age,
@@ -55,22 +58,23 @@ function tiaojian(data) {
 }
 //--------------------------------------------------------------获取首页数据
 function fetchData() {
-  axios.get('http://117.72.87.70:8081/get_data/', {
+  axios.get('http://127.0.0.1:8000/api/select_user_yy/', {
     params: {
       _page: currentPage.value,
       _per_page: pageSize.value
-    },
-    headers: {
-      "TOKEN": localStorage.getItem("Token")
     }
+    // ,
+    // headers: {
+    //   "TOKEN": localStorage.getItem("Token")
+    // }
   })
     .then(res => {
-      if (res.data.flag) {
+      if (res.data) {
         tableData.value = res.data.data
         total.value = res.data.items
       } else {
-        alert(res.data.msg)
-        router.push('/login')
+        // alert(res.data.data)
+        // router.push('/login')
       }
 
     })
@@ -83,14 +87,15 @@ function fetchData() {
 function handleSizeChange(size) {
   pageSize.value = size
   clear.value = true
-  axios.get('http://117.72.87.70:8081/get_data/', {
+  axios.get('http://127.0.0.1:8000/api/select_user_yy/', {
     params: {
       _page: currentPage.value,
       _per_page: pageSize.value
-    },
-    headers: {
-      "TOKEN": localStorage.getItem("Token")
     }
+    // ,
+    // headers: {
+    //   "TOKEN": localStorage.getItem("Token")
+    // }
   })
     .then(res => {
       tableData.value = res.data.data
@@ -103,14 +108,15 @@ function handleSizeChange(size) {
 function handleCurrentChange(page) {
   clear.value = true
   currentPage.value = page
-  axios.get('http://117.72.87.70:8081/get_data/', {
+  axios.get('http://127.0.0.1:8000/api/select_user_yy/', {
     params: {
       _page: currentPage.value,
       _per_page: pageSize.value
-    },
-    headers: {
-      "TOKEN": localStorage.getItem("Token")
     }
+    // ,
+    // headers: {
+    //   "TOKEN": localStorage.getItem("Token")
+    // }
   })
     .then(res => {
       tableData.value = res.data.data
@@ -145,7 +151,7 @@ function piliang(data) {
         if (res.data.flag) {
           fetchData();
         } else {
-          alert(res.data.msg)
+          alert(res.data.data)
           router.push('/login')
         }
       })
@@ -180,3 +186,12 @@ function handleDelete(data) {
 }
 
 </script>
+
+<style>
+
+#d1{
+  margin-top: 15px;
+  text-align: center;
+}
+
+</style>

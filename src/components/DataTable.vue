@@ -2,48 +2,62 @@
   <div class="container">
     <!-- <el-button type="primary" @click="piliang">批量删除</el-button> -->
     <!-- 条件搜索 -->
+     <div id="d5">
+        <el-button type="success" plain @click="search" id="ss">搜索</el-button>
+        <el-button type="warning" plain @click="resetForm">重置</el-button>
+     </div>
     <el-form label-width="100px" :model="form">
-      <el-form-item label="类别: ">
-        <el-select v-model="age" placeholder="选择账号" style="width: 310px">
+      <div id="d2">
+        <el-form-item label="羊羊性别: ">
+        <el-select v-model="age" placeholder="请输入性别" style="width: 200px">
           <el-option v-for="item in leibies" :key="item.value" :label="item.label" :value="item.label" />
         </el-select>
       </el-form-item>
-
-      <el-form-item label="类别:">
-        <el-select v-model="sizeForm.region" placeholder="请选择账号" style="width: 310px">
-          <el-option label="Zone one" value="shanghai" />
-          <el-option label="Zone two" value="beijing" />
-        </el-select>
+      </div>
+    
+      <div id="d3">
+      <el-form-item label="学生姓名" prop="product_name">
+        <el-input v-model="product_name" style="width: 200px;" id="cx" placeholder="请输入姓名"></el-input>
       </el-form-item>
-      <el-form-item label="学生姓名" prop="product_name" id="xs">
-        <el-input v-model="product_name" style="width: 310px;" id="cx"></el-input>
-      </el-form-item>
+      </div>
+      
 
-      <el-form-item>
-        <el-button type="success" plain @click="search" id="ss">搜 索</el-button>
-        <el-button type="warning" plain @click="resetForm()">重 置</el-button>
+
+      <div id="dd">
         <el-button type="danger" plain @click="piliang">批量删除</el-button>
-        <el-button type="primary" plain @click="shua">刷新</el-button>
-        <el-button type="primary" plain @click="tianjia">添加</el-button>
-      </el-form-item>
+        <!-- <el-button type="primary" plain @click="shua">刷新</el-button> -->
+        <el-button type="primary" plain @click="tianjia">添加小羊</el-button>
+      </div>
 
-      <el-progress :text-inside="true" :stroke-width="24" :percentage="100" status="success"/>             <!-- 进度条 -->
 
-    </el-form>
-    <el-table :data="props.tableData" stripe @row-dblclick="shuangji2" @selection-change="handleSelectionChange" style="border: opx;">
+      <!-- <el-progress :text-inside="true" :stroke-width="24" :percentage="100" status="success"/>进度条 -->
+    
+    <div id="d4">
+      <el-table :data="props.tableData" stripe @row-dblclick="shuangji2" @selection-change="handleSelectionChange" style="border: opx;">
       <el-table-column type="selection" width="55" />
-      <el-table-column type="index" label="序号" width="80" align="center" show-overflow-tooltip />
-      <el-table-column prop="product_name" label="产品名称" width="180" align="center" show-overflow-tooltip />
-      <el-table-column prop="quantity" label="数量" width="180" align="center" show-overflow-tooltip />
-      <el-table-column prop="price" label="单价" width="180" align="center" show-overflow-tooltip />
-      <el-table-column prop="customer_id" label="客户姓名" width="180" align="center" show-overflow-tooltip />
-      <el-table-column prop="order_date" label="订单日期" width="180" align="center" show-overflow-tooltip />
-      <el-table-column prop="status" label="订单状态" width="180" align="center" show-overflow-tooltip />
+      <el-table-column type="index" label="编号" width="65" align="center" show-overflow-tooltip />
+      <el-table-column prop="name" label="姓名" width="" align="center" show-overflow-tooltip />
+      <el-table-column prop="sex" label="性别" width="" align="center" show-overflow-tooltip />
+      <el-table-column prop="class_" label="班级" width="" align="center" show-overflow-tooltip />
+      <el-table-column prop="age" label="年龄" width="" align="center" show-overflow-tooltip />
+      <el-table-column prop="create_time" label="创建日期" width="" align="center" show-overflow-tooltip>
+          <template #default="scope">
+          <!-- 使用 moment.js 格式化时间 -->
+           {{ moment(scope.row.create_time).format('YYYY-MM-DD HH:mm:ss') }}
+        </template>
+      </el-table-column>
+      <el-table-column prop="update_time" label="更新日期" width="" align="center" show-overflow-tooltip >
+          <template #default="scope">
+          <!-- 使用 moment.js 格式化时间 -->
+           {{ moment(scope.row.update_time).format('YYYY-MM-DD HH:mm:ss') }}
+        </template>
+      </el-table-column>
+      <!-- <el-table-column prop="status" label="订单状态" width="" align="center" show-overflow-tooltip /> -->
       <!-- <el-table-column prop="status" label="状态" width="180" align="center" show-overflow-tooltip>
         <template #default="scope">
           使用 moment.js 格式化时间
           <span v-if="scope.row.status == 1">已上架</span>
-          <span v-if="scope.row.status == 0">未上架</span>
+          <span v-if="scope.row.status == 0">未上架</span>#
         </template>
       </el-table-column> -->
       <!-- <el-table-column prop="create_time" label="创建时间" width="180" align="center" show-overflow-tooltip>
@@ -75,6 +89,10 @@
         </template>
       </el-table-column>
     </el-table>
+
+    </div>
+    </el-form>
+    
   </div>
     <!-- 弹窗 -->
     <el-dialog v-model="dialogVisible" title="菜品展示" width="500" :before-close="handleClose" align="center">
@@ -174,7 +192,7 @@ onMounted(() => {
 // -----------------------------------------------------------动态获取下拉列表
 const leibies = ref([])
 function fetchMn() {
-  axios.get("http://127.0.0.1:8000/select_data/")
+  axios.get("http://127.0.0.1:8000/api/select_user_yy/")
     .then(res => {
       leibies.value = res.data.data
     })
@@ -185,15 +203,14 @@ function fetchMn() {
 
 // ----------------------------------------------重置表单
 function resetForm() {
-  name.value = '';
-  age.value = '';
+  product_name.value = '';
   sizeForm.value.region = '';
 }
 
 // ----------------------------------------------刷新页面
-function shua() {
-  window.location.reload();
-}
+// function shua() {
+//   window.location.reload();
+// }
 
 function tianjia(){
   router.push('/additem')
@@ -207,4 +224,29 @@ el-table-column {
   justify-content: center;
   align-items: center;
 }
+
+#dd{
+  margin-top: 30px;
+  margin-left: 30px;
+}
+
+#d2{
+  text-align: center;
+}
+
+#d3{
+  text-align: center;
+}
+
+#d4{
+  text-align: center;
+}
+
+#d5{
+  text-align: left;
+  margin-left: 30px;
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+
 </style>

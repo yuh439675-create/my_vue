@@ -1,23 +1,29 @@
 <!-- eslint-disable -->
 <template>
-  <el-form label-width="100px">
+  <div id="d3">
+    <div id="d1">
+      <el-form label-width="100px">
     <el-form-item label="姓名" prop="name">
-      <el-input v-model="name" style="width: 500px;"></el-input>
+      <el-input v-model="name" style="width: 250px;" placeholder="请输入姓名"></el-input>
     </el-form-item>
     <el-form-item label="年龄" prop="age">
-      <el-input v-model="age" style="width: 500px;" id="age"></el-input>
+      <el-input v-model="age" style="width: 250px;" id="age" placeholder="请输入年龄"></el-input>
     </el-form-item>
-    <el-form-item label="班级" prop="gender">
-      <el-input v-model="gender" style="width: 500px;"></el-input>
+    <el-form-item label="性别" prop="sex">
+      <el-input v-model="sex" style="width: 250px;" placeholder="请输入性别"></el-input>
     </el-form-item>
-    <el-form-item label="性别" prop="class_id">
-      <el-input v-model="class_id" style="width: 500px;"></el-input>
-    </el-form-item>
-    <el-form-item>
-      <el-button type="primary" @click="addData">提交</el-button>
-      <el-button @click="resetForm">重置</el-button>
+    <el-form-item label="班级" prop="class_">
+      <el-input v-model="class_" style="width: 250px;" placeholder="请输入班级"></el-input>
     </el-form-item>
   </el-form>
+  </div>
+  <div id="d2">
+    <el-button type="primary" @click="addData">提交</el-button>
+    <el-button @click="resetForm">重置</el-button>
+    <el-button @click="back">返回</el-button>
+  </div>
+  </div>
+
 </template>
 
 
@@ -31,35 +37,28 @@ const router = useRouter()
 
 var name = ref('')
 var age = ref('')
-var gender = ref('')
-var class_id = ref('')
+var sex = ref('')
+var class_ = ref('')
 
 //新增数据提交表单对象
 let form = ref({
   name: name,
   age: age,
-  gender: gender,
-  class_id: class_id,
+  sex: sex,
+  class_: class_,
 });
 
-const moduleName = ref([
-  { value: '用户', label: '用户' },
-  { value: '订单', label: '订单' },
-  { value: '商品', label: '商品' },
-  { value: '后台运营', label: '后台运营' },
-]);
-
-const projects = ref([
-  { value: '电商', label: '电商' },
-  { value: '贷款', label: '贷款' },
-  { value: '直播', label: '直播' },
-  { value: '游戏', label: '游戏' },
-]);
-
+// 重置
+function resetForm(){
+  name.value = ''
+  age.value = ''
+  sex.value = ''
+  class_.value = ''
+}
 
 //提交表单
 function addData() {
-  axios.post('http://127.0.0.1:8000/add_student/', form.value)
+  axios.post('http://127.0.0.1:8000/api/add_user_yy/', form.value)
     .then(res => {
       if (res.data.code == 200){
         router.push('/about');
@@ -72,4 +71,28 @@ function addData() {
     })
 }
 
+function back(){
+  router.push('/about')
+}
+
 </script>
+<style>
+
+#d1{
+  margin-top: 20px;
+  text-align: center;
+
+}
+
+#d2{
+  text-align: center;
+  
+
+}
+
+#d3{
+  text-align: center;
+  
+}
+
+</style>
