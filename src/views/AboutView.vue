@@ -8,7 +8,6 @@
   <pagination :total="total" @handleSizeChange="handleSizeChange" @handleCurrentChange="handleCurrentChange">
   </pagination>
   </div>
-  
 </template>
 
 <script setup>
@@ -39,16 +38,15 @@ onMounted(() => {
 
 //----------------------------------------------------------------------条件搜索
 function tiaojian(data) {
-  axios.get('', {
+  axios.get('http://117.72.87.70:8081/api/chaxun_user_yy/', {
     params: {
-      product_name: data.product_name,
-      // age: data.age,
+      name: data.name,
+      sex: data.sex,
       _page: currentPage.value,
       _per_page: pageSize.value
     }
   })
     .then(res => {
-
         tableData.value = res.data.data
         total.value = res.data.items
     })
@@ -58,23 +56,21 @@ function tiaojian(data) {
 }
 //--------------------------------------------------------------获取首页数据
 function fetchData() {
-  axios.get('http://127.0.0.1:8000/api/select_user_yy/', {
+  axios.get('http://117.72.87.70:8081/api/select_user_yy/', {
     params: {
       _page: currentPage.value,
       _per_page: pageSize.value
     }
-    // ,
-    // headers: {
-    //   "TOKEN": localStorage.getItem("Token")
-    // }
+    ,
+    headers: {
+      "TOKEN": localStorage.getItem("Token")
+    }
   })
     .then(res => {
       if (res.data) {
         tableData.value = res.data.data
         total.value = res.data.items
       } else {
-        // alert(res.data.data)
-        // router.push('/login')
       }
 
     })
@@ -87,7 +83,7 @@ function fetchData() {
 function handleSizeChange(size) {
   pageSize.value = size
   clear.value = true
-  axios.get('http://127.0.0.1:8000/api/select_user_yy/', {
+  axios.get('http://117.72.87.70:8081/api/select_user_yy/', {
     params: {
       _page: currentPage.value,
       _per_page: pageSize.value
@@ -108,7 +104,7 @@ function handleSizeChange(size) {
 function handleCurrentChange(page) {
   clear.value = true
   currentPage.value = page
-  axios.get('http://127.0.0.1:8000/api/select_user_yy/', {
+  axios.get('http://117.72.87.70:8081/api/select_user_yy/', {
     params: {
       _page: currentPage.value,
       _per_page: pageSize.value
@@ -140,35 +136,40 @@ function fetchMn() {
 
 // --------------------------------------------------------------------------批量删除
 function piliang(data) {
-  data.forEach(element => {
-    axios.delete('http://localhost:8000/user/delete_user/' + element.id, {
-      headers: {
-        "TOKEN": localStorage.getItem("Token")
-      }
-    }
+    if (confirm('是否批量删除')){
+    data.forEach(element => {
+    axios.delete('http://117.72.87.70:8081/api/delete_user_yy/' + element.id,
+    //  {
+    //   headers: {
+    //     "TOKEN": localStorage.getItem("Token")
+    //   }
+    // }
     )
       .then(res => {
-        if (res.data.flag) {
-          fetchData();
-        } else {
-          alert(res.data.data)
-          router.push('/login')
-        }
+        // if (res.data.flag) {
+        //   fetchData();
+        // } else {
+        //   alert(res.data.data)
+        //   router.push('/login')
+        // }
+        fetchData()
       })
       .catch(err => {
         console.error(err);
       })
   });
+    }
 }
 
 //------------------------------------------------------------------------------删除数据
 function handleDelete(data) {
-  confirm('是否删除')
-  axios.delete('http://localhost:8000/delete_orders/' + data, {
-    headers: {
-      "TOKEN": localStorage.getItem("Token")
-    }
-  }
+  if (confirm('是否删除')){
+    axios.delete('http://117.72.87.70:8081/api/delete_user_yy/' + data, 
+  // {
+  //   headers: {
+  //     "TOKEN": localStorage.getItem("Token")
+  //   }
+  // }
   )
     .then(res => {
       // if (res.data.flag) {
@@ -184,6 +185,8 @@ function handleDelete(data) {
     })
 
 }
+  }
+  
 
 </script>
 

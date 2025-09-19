@@ -1,29 +1,28 @@
 <!-- eslint-disable -->
 <template>
-  <el-form label-width="100px">
-    <el-form-item label="产品名称" prop="product_name">
-      <el-input v-model="product_name" style="width: 500px;"></el-input>
+  <div id="d1">
+      <el-form label-width="100px">
+    <el-form-item label="姓名" prop="name">
+      <el-input v-model="name" style="width: 250px;" placeholder="请输入姓名"></el-input>
     </el-form-item>
-    <el-form-item label="数量" prop="quantity">
-      <el-input v-model="quantity" style="width: 500px;" id="age"></el-input>
+    <el-form-item label="年龄" prop="age">
+      <el-input v-model="age" style="width: 250px;" id="age" placeholder="请输入年龄"></el-input>
     </el-form-item>
-    <el-form-item label="单价" prop="price">
-      <el-input v-model="price" style="width: 500px;"></el-input>
+    <el-form-item label="性别" prop="sex">
+      <el-select v-model="sex" placeholder="请输入性别" style="width: 250px">
+          <el-option v-for="item in leibies" :key="item.label" :label="item.value" :value="item.value" />
+      </el-select>
     </el-form-item>
-    <el-form-item label="客户id" prop="customer_id">
-      <el-input v-model="customer_id" style="width: 500px;"></el-input>
-    </el-form-item>
-    <el-form-item label="订单时间" prop="order_date">
-      <el-input v-model="order_date" style="width: 500px;"></el-input>
-    </el-form-item>
-    <el-form-item label="订单状态" prop="status">
-      <el-input v-model="status" style="width: 500px;"></el-input>
-    </el-form-item>
-    <el-form-item>
-      <el-button type="primary" @click="updateData" id="tj">提交</el-button>
-      <el-button @click="resetForm">重置</el-button>
+    <el-form-item label="班级" prop="class_">
+      <el-input v-model="class_" style="width: 250px;" placeholder="请输入班级"></el-input>
     </el-form-item>
   </el-form>
+  </div>
+  <div id="d2">
+    <el-button type="primary" @click="UpData">提交</el-button>
+    <el-button @click="resetForm">重置</el-button>
+        <el-button @click="black">返回</el-button>
+  </div>
 </template>
 
 <script setup>
@@ -33,37 +32,34 @@ import { useRouter } from 'vue-router';
 import { useRoute } from 'vue-router';
 const router = useRouter()
 
-var product_name = ref('')
-var quantity = ref('')
-var price = ref('')
-var customer_id = ref('')
+var name = ref('')
+var age = ref('')
+var sex = ref('')
+var class_ = ref('')
 var order_date = ref('')
 var status = ref('')
-
+const leibies = ref([])
 let updateId = ref('')
+
+leibies.value = ([
+  {
+    'label':'1',
+    'value':'男'
+  },
+  {
+    'label':'2',
+    'value':'女'
+  }
+])
 
 //新增数据提交表单对象
 let form = ref({
-  product_name: product_name,
-  quantity: quantity,
-  price: price,
-  customer_id: customer_id,
-  order_date: order_date,
-  status: status,
+  name: name,
+  sex: sex,
+  age: age,
+  class_: class_,
 });
 
-const moduleName = ref([
-  { value: '用户', label: '用户' },
-  { value: '订单', label: '订单' },
-  { value: '商品', label: '商品' },
-  { value: '后台运营', label: '后台运营' },
-]);
-const projects = ref([
-  { value: '电商', label: '电商' },
-  { value: '贷款', label: '贷款' },
-  { value: '直播', label: '直播' },
-  { value: '游戏', label: '游戏' },
-]);
 
 // 页面数据展示
 onMounted(() => {
@@ -75,14 +71,12 @@ onMounted(() => {
 
 //搜索(回显数据)
 function search() {
-  axios.get('http://127.0.0.1:8000/huixian/' + updateId.value)
+  axios.get('http://117.72.87.70:8081/api/huixian_yy/' + updateId.value)
     .then(response => {
-      product_name.value = response.data.product_name
-      quantity.value = response.data.quantity
-      price.value = response.data.price
-      customer_id.value = response.data.customer_id
-      order_date.value = response.data.order_date
-      status.value = response.data.status
+      name.value = response.data.name
+      sex.value = response.data.sex
+      age.value = response.data.age
+      class_.value = response.data.class_
     })
     .catch(error => {
       console.error("Error fetching data:", error); // 请求失败时打印错误信息
@@ -91,12 +85,14 @@ function search() {
 
 
 //更新表单
-function updateData() {
-  axios.put('http://127.0.0.1:8000/updata_orders/' + updateId.value, form.value,{
-    headers: {
-      "TOKEN": localStorage.getItem("Token")
-    }
-  })
+function UpData() {
+  axios.put('http://117.72.87.70:8081/api/update_user_yy/' + updateId.value, form.value,
+  // {
+  //   headers: {
+  //     "TOKEN": localStorage.getItem("Token")
+  //   }
+  // }
+)
     .then(res => {
       console.log(res)
       router.push('/about');
@@ -106,5 +102,28 @@ function updateData() {
     })
 }
 
+// 重置 //
+function resetForm(){
+  name.value = ''
+  sex.value = ''
+  age.value = ''
+  class_.value = ''
+}
 
+// 返回 //
+function black(){
+  router.push('/about')
+}
+ 
 </script>
+<style>
+
+#d1{
+  margin-top: 20px;
+}
+
+#d2{
+  text-align: center;
+}
+
+</style>

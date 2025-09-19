@@ -10,7 +10,9 @@
       <el-input v-model="age" style="width: 250px;" id="age" placeholder="请输入年龄"></el-input>
     </el-form-item>
     <el-form-item label="性别" prop="sex">
-      <el-input v-model="sex" style="width: 250px;" placeholder="请输入性别"></el-input>
+      <el-select v-model="sex" placeholder="请输入性别" style="width: 250px">
+          <el-option v-for="item in leibies" :key="item.label" :label="item.value" :value="item.value" />
+      </el-select>
     </el-form-item>
     <el-form-item label="班级" prop="class_">
       <el-input v-model="class_" style="width: 250px;" placeholder="请输入班级"></el-input>
@@ -23,7 +25,6 @@
     <el-button @click="back">返回</el-button>
   </div>
   </div>
-
 </template>
 
 
@@ -33,7 +34,18 @@ import { ref } from 'vue';
 import axios from 'axios';
 import { useRouter } from 'vue-router';
 const router = useRouter()
+const leibies = ref([])
 
+leibies.value = ([
+  {
+    'label':'1',
+    'value':'男'
+  },
+  {
+    'label':'2',
+    'value':'女'
+  }
+])
 
 var name = ref('')
 var age = ref('')
@@ -58,7 +70,7 @@ function resetForm(){
 
 //提交表单
 function addData() {
-  axios.post('http://127.0.0.1:8000/api/add_user_yy/', form.value)
+  axios.post('http://117.72.87.70:8081/api/add_user_yy/', form.value)
     .then(res => {
       if (res.data.code == 200){
         router.push('/about');

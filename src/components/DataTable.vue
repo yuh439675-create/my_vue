@@ -3,21 +3,21 @@
     <!-- <el-button type="primary" @click="piliang">批量删除</el-button> -->
     <!-- 条件搜索 -->
      <div id="d5">
-        <el-button type="success" plain @click="search" id="ss">搜索</el-button>
+        <el-button type="success" plain @click="search" id="ss">查询</el-button>
         <el-button type="warning" plain @click="resetForm">重置</el-button>
      </div>
     <el-form label-width="100px" :model="form">
       <div id="d2">
-        <el-form-item label="羊羊性别: ">
-        <el-select v-model="age" placeholder="请输入性别" style="width: 200px">
-          <el-option v-for="item in leibies" :key="item.value" :label="item.label" :value="item.label" />
+        <el-form-item label="好友性别: ">
+        <el-select v-model="sex" placeholder="请输入性别" style="width: 200px">
+          <el-option v-for="item in leibies" :key="item.label" :label="item.value" :value="item.value" />
         </el-select>
       </el-form-item>
       </div>
     
       <div id="d3">
-      <el-form-item label="学生姓名" prop="product_name">
-        <el-input v-model="product_name" style="width: 200px;" id="cx" placeholder="请输入姓名"></el-input>
+      <el-form-item label="好友姓名" prop="product_name">
+        <el-input v-model="name" style="width: 200px;" id="cx" placeholder="请输入姓名"></el-input>
       </el-form-item>
       </div>
       
@@ -26,7 +26,7 @@
       <div id="dd">
         <el-button type="danger" plain @click="piliang">批量删除</el-button>
         <!-- <el-button type="primary" plain @click="shua">刷新</el-button> -->
-        <el-button type="primary" plain @click="tianjia">添加小羊</el-button>
+        <el-button type="primary" plain @click="tianjia">添加好友</el-button>
       </div>
 
 
@@ -74,7 +74,7 @@
       </el-table-column> -->
 
       <!-- <el-table-column prop="project" label="所属项目" width="180"  align="center" show-overflow-tooltip/> -->
-      <el-table-column label="操作" align="center" show-overflow-tooltip>
+      <el-table-column label="操作" align="center" >
         
         <template #default="scope">
           <el-icon @click="edit(scope.row.id)" style=" padding: 2px; color: blue;" id="xg">
@@ -83,9 +83,9 @@
           <el-icon style="padding: 2px; color:red;" @click="deleteD(scope.row.id)">
             <Delete />
           </el-icon>
-          <el-button type="primary" plain @click="shua1">修改</el-button>
-          <el-button type="primary" plain @click="shua2">删除</el-button>
-          <el-button type="primary" plain @click="shua2">查看详情</el-button>
+          <!-- <el-button type="primary" plain @click="shua1">修改</el-button>
+          <el-button type="primary" plain @click="shua2">删除</el-button> -->
+          <!-- <el-button type="primary" plain @click="shua2">查看详情</el-button> -->
         </template>
       </el-table-column>
     </el-table>
@@ -97,12 +97,10 @@
     <!-- 弹窗 -->
     <el-dialog v-model="dialogVisible" title="菜品展示" width="500" :before-close="handleClose" align="center">
       <p>ID:        {{ listdata.id }}</p>
-      <p>测试模块:   {{ listdata.product_name }}</p>
-      <p>用例标题:   {{ listdata.quantity }}</p>
-      <p>前提条件:   {{ listdata.price }}</p>
-      <p>前提条件:   {{ listdata.customer_id }}</p>
-      <p>前提条件:   {{ listdata.order_date }}</p>
-      <p>前提条件:   {{ listdata.status }}</p>
+      <p>姓名:   {{ listdata.name }}</p>
+      <p>性别:   {{ listdata.sex }}</p>
+      <p>班级:   {{ listdata.class_ }}</p>
+      <p>年龄:   {{ listdata.age }}</p>
       <!-- <p>创建时间:   {{ moment(listdata.create_time).format('YYYY-MM-DD HH:mm:ss') }}</p>
       <p>修改时间:   {{ moment(listdata.update_time).format('YYYY-MM-DD HH:mm:ss') }}</p> -->
       <template #footer>
@@ -119,10 +117,11 @@ import axios from 'axios';
 import moment from 'moment';
 const router = useRouter();
 
-var product_name = ref('')
-var age = ref('')
+var name = ref('')
+var sex = ref('')
 var form = ref({
-  product_name: product_name,
+  sex: sex,
+  name: name,
 })
 
 // -----------------------------------------------------------------------------------------------
@@ -192,7 +191,7 @@ onMounted(() => {
 // -----------------------------------------------------------动态获取下拉列表
 const leibies = ref([])
 function fetchMn() {
-  axios.get("http://127.0.0.1:8000/api/select_user_yy/")
+  axios.get("http://117.72.87.70:8081/api/xiala_user_yy/")
     .then(res => {
       leibies.value = res.data.data
     })
@@ -203,8 +202,8 @@ function fetchMn() {
 
 // ----------------------------------------------重置表单
 function resetForm() {
-  product_name.value = '';
-  sizeForm.value.region = '';
+  name.value = '';
+  sex.value = '';
 }
 
 // ----------------------------------------------刷新页面
