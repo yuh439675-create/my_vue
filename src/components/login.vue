@@ -1,4 +1,7 @@
 <template>
+  <div id="di2">
+    <label for="" class="upload-btn" @click="shuaxin1">快速刷新页面</label>
+  </div>
   <!-- 动态背景容器（父容器） -->
    <div id="di1">
       <label class="upload-btn">
@@ -93,7 +96,7 @@ const backgroundStyle = ref({
 })
 
 function background_image(){
-  axios.get('http://127.0.0.1:8000/api/get_background/', {headers:{
+  axios.get('http://117.72.87.70:8081/api/get_background/', {headers:{
     'Content-Type': 'nultipart/form-data'
   }})
   .then(res => {
@@ -115,7 +118,7 @@ function handleImageUpload(data){
   // 对香存取 请求体 数据
   formData.append('image', selectedFile);
   // 链接后端接口
-  axios.post('http://127.0.0.1:8000/api/background_image/', formData)
+  axios.post('http://117.72.87.70:8081/api/background_image/', formData)
   .then(res => {
     if (res.data.code != 200 ){
       alert(res.data.cat)
@@ -153,6 +156,10 @@ function wj1(){
 
 function zc1(){
   router.push('./Register_username')
+}
+
+function shuaxin1(){
+  location.reload()
 }
 
 
@@ -221,6 +228,9 @@ function zc1(){
 #di1{
   text-align: center;
 }
+#di2{
+  text-align: center;
+}
 
 /* 隐藏原生文件输入框 */
 .file-input {
@@ -229,6 +239,7 @@ function zc1(){
 
 /* 自定义按钮样式 */
 .upload-btn {
+  margin-top: 20px;
   display: inline-block;
   padding: 10px 20px;
   background-color: #42b983;  /* 绿色背景 */
